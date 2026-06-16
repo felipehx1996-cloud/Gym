@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Gym Tracker</title>
+<meta name="theme-color" content="#14151B" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Gym" />
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%2314151B'/%3E%3Ctext x='90' y='122' font-size='90' text-anchor='middle'%3E%F0%9F%8F%8B%EF%B8%8F%3C/text%3E%3C/svg%3E" />
+<style>
+  :root{
+    --bg:#14151B; --surface:#1E2029; --surface2:#272A36;
+    --line:#333645; --accent:#FF5C38; --success:#4ADE80;
+    --text:#F2F0EA; --muted:#8A8D9A;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;background:var(--bg);}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif;
+    color:var(--text);
+    max-width:480px;margin:0 auto;
+    padding:env(safe-area-inset-top) 0 calc(40px + env(safe-area-inset-bottom));
+  }
+  button{font-family:inherit;cursor:pointer;}
+  button:active{transform:scale(.96);}
+  .pad{padding:28px 20px 16px;}
+  .eyebrow{font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--accent);font-weight:700;}
+  h1{margin:4px 0 0;font-size:30px;font-weight:800;letter-spacing:-.5px;}
+  .stats{display:flex;gap:12px;padding:0 20px 20px;}
+  .stat{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 18px;}
+  .stat .lbl{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);font-weight:700;}
+  .stat .row{display:flex;align-items:baseline;gap:6px;margin-top:4px;}
+  .stat .num{font-size:32px;font-weight:800;letter-spacing:-1px;}
+  .stat.big .num{font-size:38px;color:var(--accent);}
+  .stat .sub{font-size:13px;color:var(--muted);font-weight:600;}
+  .cal{background:var(--surface);border-radius:20px;margin:0 16px;padding:16px;border:1px solid var(--line);}
+  .calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+  .calhead .title{font-weight:700;font-size:16px;}
+  .arrow{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font-size:20px;line-height:1;}
+  .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+  .dow{text-align:center;font-size:11px;color:var(--muted);font-weight:600;padding:2px 0;}
+  .day{aspect-ratio:1;border:none;border-radius:12px;font-size:15px;font-weight:500;background:var(--surface2);color:var(--text);position:relative;transition:transform .12s ease;}
+  .day.future{color:var(--muted);}
+  .day.today{outline:2px solid var(--success);outline-offset:-2px;}
+  .day.done{background:var(--accent);color:#1a0d08;font-weight:800;}
+  .day .check{position:absolute;top:3px;right:5px;font-size:9px;}
+  .hint{text-align:center;color:var(--muted);font-size:12px;margin-top:16px;padding:0 30px;line-height:1.5;}
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;z-index:50;}
+  .sheet{width:100%;max-width:480px;background:var(--surface);border-radius:24px 24px 0 0;padding:10px 20px calc(32px + env(safe-area-inset-bottom));border-top:1px solid var(--line);max-height:85vh;overflow-y:auto;animation:slideUp .25s ease;}
+  @keyframes slideUp{from{transform:translateY(100%);}to{transform:translateY(0);}}
+  .grab{width:40px;height:4px;background:var(--line);border-radius:4px;margin:6px auto 18px;}
+  .sheet .dlbl{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);font-weight:700;}
+  .sheet .dnum{font-size:22px;font-weight:800;margin-bottom:6px;}
+  .confirmed{display:flex;align-items:center;gap:10px;background:rgba(74,222,128,.12);border:1px solid var(--success);border-radius:14px;padding:12px 14px;margin:8px 0 18px;}
+  .confirmed span{font-weight:700;color:var(--success);}
+  .unset{color:var(--muted);margin:8px 0 18px;font-size:14px;}
+  .mainbtn{width:100%;padding:15px;border-radius:14px;border:none;font-size:16px;font-weight:800;margin-bottom:22px;background:var(--accent);color:#1a0d08;}
+  .mainbtn.remove{background:var(--surface2);color:var(--text);}
+  .rhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+  .rhead .t{font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);font-weight:700;}
+  .rhead .edit{background:none;border:none;color:var(--muted);font-size:13px;font-weight:600;}
+  .card{background:var(--surface2);border-radius:16px;padding:16px;}
+  .card .rname{font-size:18px;font-weight:800;margin-bottom:12px;}
+  .ex{display:flex;gap:12px;padding:9px 0;font-size:15px;border-top:1px solid var(--line);}
+  .ex:first-of-type{border-top:none;}
+  .ex .n{color:var(--accent);font-weight:800;min-width:18px;}
+  .inp{width:100%;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--text);font-size:15px;font-family:inherit;margin-bottom:8px;}
+  .inprow{display:flex;gap:8px;align-items:center;}
+  .inprow .inp{flex:1;}
+  .del{background:none;border:none;color:var(--muted);font-size:20px;padding-bottom:8px;}
+  .add{width:100%;padding:11px;border-radius:10px;border:1px dashed var(--line);background:none;color:var(--accent);font-weight:700;font-size:14px;}
+</style>
+</head>
+<body>
+  <div class="pad">
+    <div class="eyebrow">Mi bitácora</div>
+    <h1>Gym Tracker</h1>
+  </div>
+  <div class="stats">
+    <div class="stat big"><div class="lbl">Racha</div><div class="row"><span class="num" id="racha">0</span><span class="sub" id="rachaSub">días</span></div></div>
+    <div class="stat"><div class="lbl" id="mesLbl">Mes</div><div class="row"><span class="num" id="diasMes">0</span><span class="sub">entrenos</span></div></div>
+  </div>
+  <div class="cal">
+    <div class="calhead">
+      <button class="arrow" id="prev">‹</button>
+      <div class="title" id="mesTitulo"></div>
+      <button class="arrow" id="next">›</button>
+    </div>
+    <div class="grid" id="dows"></div>
+    <div class="grid" id="dias" style="margin-top:8px;"></div>
+  </div>
+  <p class="hint">Toca cualquier día para confirmar tu entreno y ver la rutina. El borde verde es hoy.</p>
+
+  <div id="overlay"></div>
+
+<script>
+  var DIAS_CORTOS=["L","M","X","J","V","S","D"];
+  var DIAS_LARGOS=["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
+  var MESES=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+  var RUTINAS_DEFAULT={
+    1:{nombre:"Pecho y tríceps",ejercicios:["Press banca 4×10","Press inclinado 3×12","Aperturas 3×15","Fondos 3×12","Extensión tríceps 4×12"]},
+    2:{nombre:"Espalda y bíceps",ejercicios:["Dominadas 4×8","Remo con barra 4×10","Jalón al pecho 3×12","Curl bíceps 4×12","Curl martillo 3×12"]},
+    3:{nombre:"Pierna",ejercicios:["Sentadilla 4×10","Peso muerto 4×8","Prensa 3×12","Zancadas 3×12","Gemelos 4×20"]},
+    4:{nombre:"Hombros",ejercicios:["Press militar 4×10","Elevaciones laterales 4×15","Pájaro 3×15","Encogimientos 4×15"]},
+    5:{nombre:"Full body / Core",ejercicios:["Burpees 4×15","Plancha 4×45s","Russian twist 3×20","Mountain climbers 3×30"]},
+    6:{nombre:"Cardio",ejercicios:["Correr 30 min","Bici 15 min","Estiramientos 10 min"]},
+    0:{nombre:"Descanso",ejercicios:["Día libre — recuperación 💤"]}
+  };
+  var KEY="gym-data-v1";
+
+  function pad(n){return String(n).padStart(2,"0");}
+  function keyOf(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
+
+  var state={checkins:{},rutinas:JSON.parse(JSON.stringify(RUTINAS_DEFAULT))};
+  try{
+    var raw=localStorage.getItem(KEY);
+    if(raw){var d=JSON.parse(raw);state.checkins=d.checkins||{};
+      for(var k in (d.rutinas||{})){state.rutinas[k]=d.rutinas[k];}}
+  }catch(e){}
+
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+
+  var cursor=new Date();
+  var selected=null, editing=false;
+
+  function racha(){
+    var c=0,d=new Date();
+    if(!state.checkins[keyOf(d)])d.setDate(d.getDate()-1);
+    while(state.checkins[keyOf(d)]){c++;d.setDate(d.getDate()-1);}
+    return c;
+  }
+
+  function render(){
+    var y=cursor.getFullYear(),m=cursor.getMonth();
+    document.getElementById("mesTitulo").textContent=MESES[m]+" "+y;
+    document.getElementById("mesLbl").textContent=MESES[m];
+
+    var r=racha();
+    document.getElementById("racha").textContent=r;
+    document.getElementById("rachaSub").textContent=r===1?"día":"días";
+
+    var dm=Object.keys(state.checkins).filter(function(k){
+      var p=k.split("-");return +p[0]===y && +p[1]===m+1;
+    }).length;
+    document.getElementById("diasMes").textContent=dm;
+
+    var dows=document.getElementById("dows");dows.innerHTML="";
+    DIAS_CORTOS.forEach(function(d){
+      var e=document.createElement("div");e.className="dow";e.textContent=d;dows.appendChild(e);
+    });
+
+    var grid=document.getElementById("dias");grid.innerHTML="";
+    var primer=new Date(y,m,1);
+    var off=(primer.getDay()+6)%7;
+    var n=new Date(y,m+1,0).getDate();
+    var hoy=keyOf(new Date());
+    for(var i=0;i<off;i++){grid.appendChild(document.createElement("div"));}
+    for(var day=1;day<=n;day++){
+      var dt=new Date(y,m,day),k=keyOf(dt);
+      var b=document.createElement("button");
+      b.className="day";
+      if(state.checkins[k])b.classList.add("done");
+      if(k===hoy)b.classList.add("today");
+      if(k>hoy && !state.checkins[k])b.classList.add("future");
+      b.innerHTML=day+(state.checkins[k]?'<span class="check">✓</span>':'');
+      (function(kk){b.onclick=function(){openSheet(kk);};})(k);
+      grid.appendChild(b);
+    }
+  }
+
+  function openSheet(k){selected=k;editing=false;drawSheet();}
+  function closeSheet(){selected=null;editing=false;document.getElementById("overlay").innerHTML="";}
+
+  function toggle(){
+    if(state.checkins[selected])delete state.checkins[selected];
+    else state.checkins[selected]=true;
+    save();render();drawSheet();
+  }
+
+  function drawSheet(){
+    var ov=document.getElementById("overlay");
+    if(!selected){ov.innerHTML="";return;}
+    var d=new Date(selected+"T00:00:00");
+    var dow=d.getDay();
+    var rut=state.rutinas[dow];
+    var done=!!state.checkins[selected];
+
+    var html='<div class="overlay" id="bg"><div class="sheet" id="sheet">';
+    html+='<div class="grab"></div>';
+    html+='<div class="dlbl">'+DIAS_LARGOS[dow]+'</div>';
+    html+='<div class="dnum">'+d.getDate()+' de '+MESES[d.getMonth()].toLowerCase()+'</div>';
+    if(done){html+='<div class="confirmed"><span style="font-size:22px">✅</span><span>¡Entreno confirmado!</span></div>';}
+    else{html+='<div class="unset">Sin registrar todavía.</div>';}
+    html+='<button class="mainbtn'+(done?' remove':'')+'" id="toggleBtn">'+(done?'Quitar registro':'Confirmar que fui al gym')+'</button>';
+    html+='<div class="rhead"><span class="t">Rutina</span><button class="edit" id="editBtn">'+(editing?'Listo':'Editar')+'</button></div>';
+
+    if(editing){
+      html+='<div class="card" id="editor">';
+      html+='<input class="inp" style="font-weight:700" id="rname" value="'+esc(rut.nombre)+'" placeholder="Nombre de la rutina">';
+      rut.ejercicios.forEach(function(ej,i){
+        html+='<div class="inprow"><input class="inp" data-i="'+i+'" value="'+esc(ej)+'" placeholder="Ejercicio '+(i+1)+'"><button class="del" data-del="'+i+'">×</button></div>';
+      });
+      html+='<button class="add" id="addEx">+ Añadir ejercicio</button></div>';
+    }else{
+      html+='<div class="card"><div class="rname">'+esc(rut.nombre)+'</div>';
+      rut.ejercicios.forEach(function(ej,i){
+        html+='<div class="ex"><span class="n">'+(i+1)+'</span><span>'+esc(ej)+'</span></div>';
+      });
+      html+='</div>';
+    }
+    html+='</div></div>';
+    ov.innerHTML=html;
+
+    document.getElementById("bg").onclick=closeSheet;
+    document.getElementById("sheet").onclick=function(e){e.stopPropagation();};
+    document.getElementById("toggleBtn").onclick=toggle;
+    document.getElementById("editBtn").onclick=function(){editing=!editing;drawSheet();};
+
+    if(editing){
+      var rut2=state.rutinas[dow];
+      document.getElementById("rname").oninput=function(e){rut2.nombre=e.target.value;save();};
+      document.querySelectorAll('#editor input[data-i]').forEach(function(inp){
+        inp.oninput=function(e){rut2.ejercicios[+e.target.dataset.i]=e.target.value;save();};
+      });
+      document.querySelectorAll('#editor [data-del]').forEach(function(btn){
+        btn.onclick=function(e){rut2.ejercicios.splice(+e.target.dataset.del,1);save();drawSheet();};
+      });
+      document.getElementById("addEx").onclick=function(){rut2.ejercicios.push("");save();drawSheet();};
+    }
+  }
+
+  function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+
+  document.getElementById("prev").onclick=function(){cursor=new Date(cursor.getFullYear(),cursor.getMonth()-1,1);render();};
+  document.getElementById("next").onclick=function(){cursor=new Date(cursor.getFullYear(),cursor.getMonth()+1,1);render();};
+
+  render();
+</script>
+</body>
+</html>
