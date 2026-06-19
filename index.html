@@ -101,24 +101,27 @@
   var DIAS_LARGOS=["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
   var MESES=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
   var RUTINAS_DEFAULT={
-    1:{nombre:"Pecho y tríceps",ejercicios:["Press banca 4×10","Press inclinado 3×12","Aperturas 3×15","Fondos 3×12","Extensión tríceps 4×12"]},
-    2:{nombre:"Espalda y bíceps",ejercicios:["Dominadas 4×8","Remo con barra 4×10","Jalón al pecho 3×12","Curl bíceps 4×12","Curl martillo 3×12"]},
-    3:{nombre:"Pierna",ejercicios:["Sentadilla 4×10","Peso muerto 4×8","Prensa 3×12","Zancadas 3×12","Gemelos 4×20"]},
-    4:{nombre:"Hombros",ejercicios:["Press militar 4×10","Elevaciones laterales 4×15","Pájaro 3×15","Encogimientos 4×15"]},
-    5:{nombre:"Full body / Core",ejercicios:["Burpees 4×15","Plancha 4×45s","Russian twist 3×20","Mountain climbers 3×30"]},
-    6:{nombre:"Cardio",ejercicios:["Correr 30 min","Bici 15 min","Estiramientos 10 min"]},
+    1:{nombre:"Empuje — Pecho/Hombro/Tríceps",ejercicios:["Press banca (o mancuernas) 4×6-10","Press militar o press hombro mancuerna 3×8-10","Press inclinado 3×8-12","Elevaciones laterales 3×12-15","Extensión tríceps en polea 3×10-15","Fondos o press francés 2×8-12"]},
+    2:{nombre:"Tirón — Espalda/Bíceps",ejercicios:["Dominadas o jalón al pecho 4×6-10","Remo con barra o mancuerna 4×8-10","Remo en polea 3×10-12","Face pulls 3×12-15","Curl con barra 3×8-12","Curl martillo 2×10-12"]},
+    3:{nombre:"Pierna",ejercicios:["Sentadilla 4×6-10","Prensa o hack 3×10-12","Peso muerto rumano 3×8-10","Curl femoral 3×10-12","Extensión de cuádriceps 3×12-15","Gemelos 4×12-15"]},
+    4:{nombre:"Superior",ejercicios:["Press inclinado mancuerna 3×8-12","Remo punta o pendlay 3×8-10","Aperturas o pec deck 3×12-15","Jalón agarre cerrado 3×10-12","Elevaciones laterales 3×12-15","Curl + tríceps superserie 3×10-12 c/u"]},
+    5:{nombre:"Inferior — Femoral/Glúteo",ejercicios:["Prensa (pies altos) 4×10-12","Hip thrust en máquina 3×10-12","Curl femoral 4×10-12","Extensión de cuádriceps 3×12-15","Gemelos 4×12-15","Abdomen 3×12-15"]},
+    6:{nombre:"Descanso",ejercicios:["Día libre — recuperación 💤"]},
     0:{nombre:"Descanso",ejercicios:["Día libre — recuperación 💤"]}
   };
   var KEY="gym-data-v1";
+  var RUTINAS_VERSION=2;
 
   function pad(n){return String(n).padStart(2,"0");}
   function keyOf(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
 
-  var state={checkins:{},rutinas:JSON.parse(JSON.stringify(RUTINAS_DEFAULT))};
+  var state={checkins:{},rutinas:JSON.parse(JSON.stringify(RUTINAS_DEFAULT)),rutinasVersion:RUTINAS_VERSION};
   try{
     var raw=localStorage.getItem(KEY);
     if(raw){var d=JSON.parse(raw);state.checkins=d.checkins||{};
-      for(var k in (d.rutinas||{})){state.rutinas[k]=d.rutinas[k];}}
+      if(d.rutinasVersion===RUTINAS_VERSION){
+        for(var k in (d.rutinas||{})){state.rutinas[k]=d.rutinas[k];}
+      }}
   }catch(e){}
 
   function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
